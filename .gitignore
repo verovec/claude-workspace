@@ -18,6 +18,10 @@ plan.md
 # Claude local settings
 .claude/settings.local.json
 
+# Parallel-card worktrees
+.claude/worktrees/
+.worktrees/
+
 # Dependencies
 node_modules/
 .venv/

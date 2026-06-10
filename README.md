@@ -45,10 +45,12 @@ project's repo. Application code lives in `stack/` (committed).
 | Command | Purpose |
 |---------|---------|
 | `/setup` | Bootstrap a new project: detach the template remote, scaffold the chosen stack at latest versions, generate stack-tuned config, create and link a new GitHub repo |
-| `/roadmap` | Sync the roadmap state file from Linear |
+| `/roadmap` | Sync the roadmap state file from Linear (card list, dependency graph, computed ready queue) |
+| `/pick` | Claim the next ready card (parallel-safe) and deliver it in an isolated worktree |
 | `/card` | Create or update a Linear card (rules live in the `roadmap-linear` skill) |
 | `/research` | Verify current best practice and latest stable version before integrating a pattern |
 | `/version` | Compare the local `VERSION` with the Linear version card |
+| `/reconcile` | Rebase per-card worktree branches onto latest `main`, resolving conflicts per branch |
 | `/mayday` | Router that points you to the right command |
 
 ## Quick start

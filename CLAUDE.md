@@ -15,10 +15,12 @@ This repo is a project template. The workspace IS the monorepo: project code liv
 ## On-demand context (load only when relevant)
 - Writing/reviewing code -> coding-philosophy skill.
 - Linear cards / roadmap -> roadmap-linear skill; commands `/roadmap`, `/card`.
+- Implementing a card / parallel card delivery -> delivering-linear-cards skill; commands `/pick`, `/reconcile`.
 - Integrating a new pattern -> research-patterns skill; command `/research`.
+- Understanding code structure / architecture -> Understand-Anything plugin; commands `/understand`, `/understand-explain`, `/understand-onboard`.
 
 ## Commands
-`/setup` (bootstrap), `/roadmap`, `/card`, `/research`, `/version`, `/mayday` (router).
+`/setup` (bootstrap), `/roadmap`, `/pick`, `/card`, `/research`, `/version`, `/reconcile`, `/understand` (codebase map), `/mayday` (router).
 
 ## State
 `.factory-state.json` (gitignored) holds identity, Linear ids, and the `stack` choices.

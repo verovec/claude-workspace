@@ -18,6 +18,9 @@ plan.md
 # Claude local settings
 .claude/settings.local.json
 
+# understand-anything local artifacts (knowledge graph, scans, tmp)
+**/.understand-anything/
+
 # Parallel-card worktrees
 .claude/worktrees/
 .worktrees/

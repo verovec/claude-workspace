@@ -42,12 +42,20 @@ Ask:
 - In `.github/workflows/`, remove trigger workflows that do not apply (e.g. frontend lint when
   no frontend). Keep the reusable `_*.yml` blocks that are still referenced.
 
-## Step 7: Create and link the GitHub repo
+## Step 7: Build the GitNexus index
+- If `gitnexus` is on PATH (`command -v gitnexus`), run `gitnexus analyze` once. This builds the
+  knowledge graph, writes the managed block into `CLAUDE.md`, and generates the per-task skills
+  under `.claude/skills/gitnexus/` so they land in the initial commit.
+- Run this after Step 5 so the managed block is appended to the freshly rewritten `CLAUDE.md`.
+- If `gitnexus` is absent, skip with a one-line note (CLI installs via `gitnexus setup`); the
+  SessionStart hook then stays a no-op until it is installed.
+
+## Step 8: Create and link the GitHub repo
 - `gh repo create <slug> --<visibility> --source=. --remote=origin --push` (github MCP fallback).
 - Make the initial commit if the tree is dirty, then push.
 
-## Step 8: Linear (optional)
+## Step 9: Linear (optional)
 - Offer to create/link a Linear project and run `/roadmap` to seed the state file.
 
-## Step 9: Summary
+## Step 10: Summary
 - List what was created, which MCPs/CI are enabled, and next steps (set secrets, run dev).

@@ -17,9 +17,12 @@ that apply to every task. Everything else is pulled on demand:
   Linear/roadmap rules, how to research a new pattern).
 - **Subagents** (`.claude/agents/`) — noisy work (research, review, scaffolding) runs in an
   isolated context and reports back a summary.
-- **Code structure** comes from the [Understand-Anything](https://github.com/Egonex-AI/Understand-Anything)
-  plugin + Context7, not hand-maintained docs.
-- **Hooks** (`.claude/hooks/`) — invisible non-negotiables (e.g. no emojis).
+- **Code structure** comes from **GitNexus** (the code-intelligence layer: impact analysis,
+  symbol context, execution-flow search) + Context7, not hand-maintained docs. The
+  [Understand-Anything](https://github.com/Egonex-AI/Understand-Anything) plugin is an optional
+  alternative.
+- **Hooks** (`.claude/hooks/`) — invisible non-negotiables (e.g. no emojis) plus a SessionStart
+  hook that keeps the GitNexus index fresh in the background.
 
 `.claude/` is the single source of truth. There are no other IDE surfaces to keep in sync.
 
@@ -51,6 +54,7 @@ project's repo. Application code lives in `stack/` (committed).
 | `/research` | Verify current best practice and latest stable version before integrating a pattern |
 | `/version` | Compare the local `VERSION` with the Linear version card |
 | `/reconcile` | Rebase per-card worktree branches onto latest `main`, resolving conflicts per branch |
+| `/nexus` | Refresh the GitNexus code index (`force` re-indexes from scratch) |
 | `/mayday` | Router that points you to the right command |
 
 ## Parallel card delivery
@@ -76,7 +80,8 @@ Rules live in the `roadmap-linear` and `delivering-linear-cards` skills.
 git clone git@github.com:verovec/claude-workspace.git ~/projects/my-project
 cd ~/projects/my-project
 export GITHUB_TOKEN=...   LINEAR_API_KEY=...   # referenced by .mcp.json, never committed
-# In Claude Code: install the Understand-Anything plugin via /plugin, then run /setup
+gitnexus setup   # one-time: register the GitNexus MCP server (optional but recommended)
+# In Claude Code: run /setup
 ```
 
 See [`SETUP.md`](SETUP.md) for the full guide.
@@ -92,6 +97,20 @@ literals:
 - **linear** — roadmap and card management
 
 Optional servers (database, browser) are offered by `/setup`, off by default.
+
+## Code intelligence (GitNexus)
+
+[GitNexus](https://github.com/looptech-ai) is the code-intelligence layer: a local CLI plus an
+MCP server that indexes the repo into a knowledge graph (symbols, call relationships, execution
+flows) and exposes impact analysis, symbol context, and flow search to Claude.
+
+- **One-time:** `gitnexus setup` registers the MCP server with Claude Code (global, not in
+  `.mcp.json`). Without it the integration is a no-op — nothing breaks.
+- **Always fresh:** a SessionStart hook (`.claude/hooks/nexus-sync.sh`) re-indexes in the
+  background each session with `--index-only`, so it never mutates tracked files.
+- **On demand:** `/nexus` refreshes the index now; `/nexus force` re-indexes from scratch.
+- **Self-documenting:** the first full `gitnexus analyze` writes a managed block into `CLAUDE.md`
+  and generates per-task skills under `.claude/skills/gitnexus/`.
 
 ## Conventions
 

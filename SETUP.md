@@ -23,11 +23,25 @@ Never commit real secrets. `.mcp.json` is committed but contains only `${VAR}` r
 
 ---
 
-## Recommended Plugin: Understand-Anything
+## Recommended: GitNexus (code intelligence)
 
-Install the **Understand-Anything** plugin via the Claude Code `/plugin` marketplace before running `/setup`.
+GitNexus is the code-intelligence layer this template is wired for. It indexes the repo into a
+knowledge graph and exposes impact analysis, symbol context, and execution-flow search to Claude,
+so structure comes from the graph instead of hand-maintained docs or slow file reads.
 
-This plugin provides the code knowledge graph that powers Gortex MCP tools (`search_symbols`, `get_callers`, `smart_context`, etc.). Instead of hand-maintaining a mental model of the codebase, Claude pulls structure on demand — callers, dependencies, dataflow — directly from the graph. Without the plugin, Claude falls back to file reads, which is slower and less accurate for large codebases.
+```bash
+gitnexus setup    # one-time: registers the GitNexus MCP server with Claude Code
+```
+
+This is global (not stored in `.mcp.json`) and only needs to run once per machine. After `/setup`
+scaffolds the stack, a first `gitnexus analyze` builds the index, writes a managed block into
+`CLAUDE.md`, and generates per-task skills under `.claude/skills/gitnexus/`. From then on a
+SessionStart hook (`.claude/hooks/nexus-sync.sh`) keeps the index fresh in the background, and
+`/nexus` refreshes it on demand. If `gitnexus` is not installed, the hook is a no-op and the
+integration is simply unavailable — nothing breaks.
+
+Prefer a plugin instead? The **Understand-Anything** plugin (installed via the Claude Code
+`/plugin` marketplace) is an optional alternative that provides a similar code knowledge graph.
 
 ---
 
@@ -39,7 +53,7 @@ cd my-project
 ```
 
 1. Open the `my-project` folder in Claude Code.
-2. Install the **Understand-Anything** plugin via `/plugin`.
+2. Run `gitnexus setup` once to register the GitNexus MCP server (optional but recommended).
 3. Export `GITHUB_TOKEN` and `LINEAR_API_KEY` in your shell.
 4. Run `/setup`.
 
@@ -55,10 +69,11 @@ cd my-project
 6. **Asks which CI to keep** — removes the workflows you do not need.
 7. **Scaffolds a runnable skeleton** under `stack/` using the official latest CLIs for each chosen technology (no `terraform apply`).
 8. **Generates a stack-tuned Claude config** — writes agent files and `.claude/settings.json` entries matched to your stack.
-9. **Trims CI** — deletes the workflow files that do not match your chosen CI provider.
-10. **Creates and links a new GitHub repo** — runs `gh repo create` with your project name and pushes the initial commit.
-11. **Optionally creates a Linear project** — if a `LINEAR_API_KEY` is present, scaffolds a Linear project and writes its ID into `.factory-state.json`.
-12. **Prints a summary** — lists what was created, what secrets still need filling, and the next steps.
+9. **Builds the GitNexus index** — if `gitnexus` is installed, runs a first `gitnexus analyze` so the knowledge graph, the managed `CLAUDE.md` block, and the `.claude/skills/gitnexus/` skills exist from day one (skipped with a note if the CLI is absent).
+10. **Trims CI** — deletes the workflow files that do not match your chosen CI provider.
+11. **Creates and links a new GitHub repo** — runs `gh repo create` with your project name and pushes the initial commit.
+12. **Optionally creates a Linear project** — if a `LINEAR_API_KEY` is present, scaffolds a Linear project and writes its ID into `.factory-state.json`.
+13. **Prints a summary** — lists what was created, what secrets still need filling, and the next steps.
 
 ---
 
@@ -112,6 +127,7 @@ Then continue running `/setup` — it will detect that a remote is already confi
 | `/card` | Create or update a Linear card |
 | `/research` | Verify current best practice and latest version before integrating a pattern |
 | `/version` | Compare the local `VERSION` file with the Linear version card |
+| `/nexus` | Refresh the GitNexus code index (`force` re-indexes from scratch) |
 | `/mayday` | Menu/router that points you to the right command |
 
 Commands live in `.claude/commands/`.

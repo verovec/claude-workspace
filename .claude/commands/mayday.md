@@ -11,7 +11,9 @@ Route the user to the right command:
 - Verify best practice / latest version for a pattern -> run `/research`.
 - Compare local vs Linear version -> run `/version`.
 - Rebase card branches onto latest main and resolve conflicts -> run `/reconcile`.
-- Understand the codebase structure / architecture -> run `/understand` (or `/understand-explain`, `/understand-onboard`).
+- Refresh the GitNexus code index -> run `/nexus`.
+- Understand the codebase structure / architecture -> use the GitNexus tools (or the optional
+  Understand-Anything plugin: `/understand`, `/understand-onboard`).
 
 If the user is unsure, ask one question to identify intent, then route. Do not scan the
-codebase here - the Understand-Anything plugin and Context7 provide structure on demand.
+codebase here - GitNexus and Context7 provide structure on demand.
